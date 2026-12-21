@@ -4,6 +4,8 @@
 
 I’m a product engineer and solutions architect in Dubai. I created **[FlutterFlow MCP](https://ayushshekhar.com/#architecture)** and built the interface AI agents use to edit existing FlutterFlow projects.
 
+### Engineering & architecture
+
 One of my favourite architecture problems was figuring out how nearly 100 people could build a single Flutter web app with over 3,000 screens. I designed the module boundaries so one team could replace a feature without breaking another team’s user journeys.
 
 Before that, I was a founding engineer at FrontRow. I built the mobile app from scratch, including our video player and in-app chat. We took it past two million downloads.
@@ -11,6 +13,16 @@ Before that, I was a founding engineer at FrontRow. I built the mobile app from 
 I do most of my day-to-day work as [@ayushflow](https://github.com/ayushflow). This calendar adds up the public daily counts from both my GitHub accounts.
 
 ![Daily GitHub contributions from ayush221b and ayushflow over the past year](https://raw.githubusercontent.com/ayush221b/ayush221b/activity/calendar.svg)
+
+### Open source & developer tools
+
+I built **[Suspension Bridge](https://github.com/ayush221b/suspension_bridge)** to bring a second Flutter app into an existing one. The new feature, including one exported from FlutterFlow, can call the host and get a reply over a named channel. Both run in the same Dart isolate. [Pick a seat in the demo](https://ayushshekhar.com/#packages) or [open the Flutter example](https://github.com/ayush221b/suspension_bridge/tree/main/example).
+
+- **[Super Network Image](https://pub.dev/packages/super_network_image)** handles raster images and SVGs in Flutter. When a photo changes at the same URL, you can invalidate that image or a whole group by tag.
+- **[Super Content Cache](https://pub.dev/packages/super_content_cache)** stores JSON with its source timestamp. Tag an itinerary and boarding pass together and you can clear both while keeping the airport directory cached.
+- **[credit_card_validate](https://github.com/ayush221b/credit_card_validator)** checks form input locally in Dart using the Luhn algorithm and gives a card brand hint.
+
+[My pub.dev publisher page](https://pub.dev/publishers/ayushshekhar.com/packages) · [Try the demos in the 3D studio](https://ayushshekhar.com/?view=3d#projects)
 
 ### Things I build for fun
 

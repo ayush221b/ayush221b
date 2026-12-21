@@ -20,25 +20,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Read only the dates and counts visible to GitHub Actions
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eo pipefail
-          gh api graphql -f query='
-            query {
-              personal: user(login: "ayush221b") { ...Calendar }
-              work: user(login: "ayushflow") { ...Calendar }
-            }
-            fragment Calendar on User {
-              contributionsCollection {
-                contributionCalendar {
-                  totalContributions
-                  weeks { contributionDays { date contributionCount } }
-                }
-              }
-            }' --jq '.data | map_values(.contributionsCollection.contributionCalendar)' |
-            node scripts/calendar.mjs > "$RUNNER_TEMP/calendar.svg"
+      - name: Read both signed-out GitHub calendars
+        run: node scripts/calendar.mjs > "$RUNNER_TEMP/calendar.svg"
       - name: Publish the graphic separately from the profile history
         run: |
           set -eo pipefail

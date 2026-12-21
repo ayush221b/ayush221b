@@ -1,22 +1,33 @@
-// Accept two public GitHub contribution calendars, never repository or event data.
+// Use the same daily totals as a signed-out visitor. No API token or cookies.
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
 
-const {personal, work} = JSON.parse(readFileSync(0, 'utf8'))
-const days = calendar => {
-  const entries = calendar.weeks.flatMap(week => week.contributionDays)
-  const result = new Map()
-  for (const {date, contributionCount} of entries) {
+async function publicCalendar(login) {
+  const response = await fetch('https://github.com/users/' + login + '/contributions', {
+    headers: {Accept: 'text/html', 'Accept-Language': 'en', 'User-Agent': 'ayush221b-profile-calendar'},
+    credentials: 'omit',
+    signal: AbortSignal.timeout(25000)
+  })
+  assert(response.ok, 'GitHub calendar unavailable for ' + login + ' (HTTP ' + response.status + ')')
+  const html = await response.text()
+  const header = html.match(/([\d,]+)\s+contributions?\s+in the last year/)
+  assert(header, 'Missing public total for ' + login)
+  const totalContributions = Number(header[1].replaceAll(',', ''))
+  const counts = new Map()
+  // Match the tooltip with its own day. A partial page must never replace a good snapshot.
+  const cell = /data-date="([\d-]+)" id="([^"]+)"[^>]*><\/td>\s*<tool-tip[^>]*\sfor="\2"[^>]*>(No|[\d,]+) contributions? on /g
+  for (const [, date, , label] of html.matchAll(cell)) {
+    const contributionCount = label === 'No' ? 0 : Number(label.replaceAll(',', ''))
     assert.equal(new Date(date).toISOString().slice(0, 10), date)
     assert(Number.isSafeInteger(contributionCount) && contributionCount >= 0)
-    assert(!result.has(date))
-    result.set(date, contributionCount)
+    assert(!counts.has(date))
+    counts.set(date, contributionCount)
   }
-  assert.equal(entries.reduce((sum, d) => sum + d.contributionCount, 0), calendar.totalContributions)
-  return result
+  assert.equal([...counts.values()].reduce((sum, count) => sum + count, 0), totalContributions)
+  return {totalContributions, counts}
 }
-const mine = days(personal)
-const team = days(work)
+const [personal, work] = await Promise.all(['ayush221b', 'ayushflow'].map(publicCalendar))
+const mine = personal.counts
+const team = work.counts
 const dates = [...mine.keys()].sort()
 assert.deepEqual(dates, [...team.keys()].sort())
 assert(dates.length >= 365 && dates.length <= 367)
